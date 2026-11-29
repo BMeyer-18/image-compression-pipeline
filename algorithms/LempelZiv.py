@@ -1,6 +1,5 @@
 from math import ceil, log2
 import numpy as np
-from algorithms.Helpers import pad_bit_string
 
 def encode_lz(labels, codes):
     """
@@ -20,14 +19,13 @@ def encode_lz(labels, codes):
             if len(current_sequence) > 1:
                 reference = np.where(sequences == current_sequence[:-1])[0][0] + 1
             sequences = np.append(sequences, current_sequence)
-            bit_string += pad_bit_string(format(reference, 'b'), ceil(log2(len(sequences))))
+            bit_string += format(reference, f'0{ceil(log2(len(sequences)))}b')
             bit_string += codes[int(label)]
             current_sequence = ""
 
     # add to bit string if a repeated combo is present in current_sequence
     if len(current_sequence) > 0:
-        bit_string += pad_bit_string(format(np.where(sequences == current_sequence)[0][0] + 1, 'b'),
-                                     ceil(log2(len(sequences) + 1)))
+        bit_string += format(np.where(sequences == current_sequence)[0][0] + 1, f'0{ceil(log2(len(sequences) + 1))}b')
 
     padding = (8 - len(bit_string)%8)%8
     bit_string = padding*'0' + bit_string

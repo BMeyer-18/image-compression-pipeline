@@ -1,7 +1,7 @@
 import numpy as np
 from random import randrange, random
 
-def cluster(data, k, max_iter=300):
+def cluster(data, k, max_iter=1000):
     """
     cluster
     """
@@ -18,15 +18,14 @@ def cluster(data, k, max_iter=300):
             # set a column of dists to each point's distance from the centroid at that index
             dists[:,i] = np.linalg.norm(data - centroids[i], axis=1)
         # get a vector of the same size as data, in which each value is the index of the closest centroid
-        labels = dists.argmax(axis=1)
+        labels = dists.argmin(axis=1)
 
         # recalculate centroids based on clusters
         newCentroids = np.array([calculateCentroid(data, labels, c) for c in range(len(centroids))])
 
         # check convergence
         if areCentroidsEqual(centroids, newCentroids):
-            return centroids, labels
-        
+            return newCentroids, labels
         centroids = newCentroids
         print(f"completed iteration {iterations}")
     return centroids, labels
@@ -69,11 +68,14 @@ def calculateCentroid(data, labels, c):
 
 def areCentroidsEqual(centroids1, centroids2):
     """
-    check centroid equality
+    check centroid equality (within threshold 0.5)
     """
     # make sure they have equal numbers of elements
     if len(centroids1) != len(centroids2):
         return False
 
-    # sort arrays to get the same order, then check equality
-    return np.array_equal(np.sort(centroids1, axis=0), np.sort(centroids2, axis=0))
+    # sort arrays in same order to compare similar elements
+    diffs = np.sort(centroids1, axis=0) - np.sort(centroids2, axis=0)
+
+    # check if individual differences are within threshold of 0.5
+    return (abs(diffs) < 0.5).all()
