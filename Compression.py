@@ -17,9 +17,6 @@ def compress_image(input_path, output_path, k):
     centroids, labels = cluster(colors, k)
     rounded_centroids = centroids.round().astype(int)
     print('completed clustering\n')
-    #reduced_colors = centroids[labels]
-    #save_image(reduced_colors, dims, './data/dog_reduced.jpeg')
-    print('reduced colors')
 
     # build Huffman tree and get codes
     freqs = {tuple(rounded_centroids[i]): (labels == i).sum() for i in range(len(centroids))}
@@ -30,8 +27,6 @@ def compress_image(input_path, output_path, k):
     # encode to binary string with Lempel-Ziv
     string, padding = encode_lz(labels, codes)
     metadata = generate_metadata_string(dims, padding, tree)
-    print(dims)
-    print(metadata)
     print('finished encoding')
 
     # convert to bytes and write to file
@@ -46,7 +41,8 @@ def generate_metadata_string(dims, padding, tree):
     """
     tree_string = generate_tree_string(tree)
     comma = convert_to_bits(ord(','))
-    return convert_to_bits(dims[0]) + comma + convert_to_bits(dims[1]) + comma + convert_to_bits(padding) + comma + tree_string
+    escape = ''.join([format(b, '08b') for b in b'\xAA\xBB\xCC\xDD'])
+    return convert_to_bits(dims[0]) + comma + convert_to_bits(dims[1]) + comma + convert_to_bits(padding) + comma + tree_string + escape
 
 
 def generate_tree_string(tree):
@@ -92,13 +88,3 @@ def write_to_file(byte_data, path):
     """
     with open(path, 'wb') as f:
         f.write(byte_data)
-
-
-def save_image(colors, dims, path):
-    """
-    save image as file
-    """
-    colors_reformatted = [tuple(color.astype(int)) for color in colors]
-    image = Image.new(mode="RGB", size=dims)
-    image.putdata(colors_reformatted)
-    image.save(path, format="jpeg")
