@@ -1,4 +1,5 @@
 from PIL import Image
+import time
 from algorithms.LempelZiv import decode_lz
 
 def decompress_image(input_path, output_path):
@@ -7,22 +8,22 @@ def decompress_image(input_path, output_path):
     """
     # load text and convert to bits
     bit_string = read_bytes_to_bits(input_path)
-    print('loaded file')
+    #print('loaded file')
 
     # read metadata, including formatting tree
     metadata, bit_string = read_metadata(bit_string)
     escape_idx = find_escape_string(bit_string)
     tree = read_huffman_tree(bit_string[:escape_idx])
-    print('read metadata')
+    #print('read metadata')
     
     # decompress with reverse lempel-ziv
     bit_string = bit_string[escape_idx+32+metadata[2]:]
     colors = decode_lz(bit_string, tree)
-    print('decompressed colors')
+    #print('decompressed colors')
 
     # write to image and save
     save_image(colors, metadata[:2], output_path)
-    print('saved decompressed image')
+    #print('saved decompressed image')
 
 
 def read_bytes_to_bits(input_path):

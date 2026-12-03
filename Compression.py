@@ -15,24 +15,38 @@ def compress_image(input_path, output_path, k):
 
     # reduce colors in image (lossy)
     centroids, labels = cluster(colors, k)
-    rounded_centroids = centroids.round().astype(int)
-    print('completed clustering\n')
+    rounded_centroids = round_centroids(centroids)
+    #print('completed clustering\n')
 
     # build Huffman tree and get codes
     freqs = {tuple(rounded_centroids[i]): (labels == i).sum() for i in range(len(centroids))}
     tree = build_huffman_tree(freqs)
     codes = get_huffman_codes(tree, rounded_centroids)
-    print('built huffman tree')
+    #print('built huffman tree')
 
     # encode to binary string with Lempel-Ziv
     string, padding = encode_lz(labels, codes)
     metadata = generate_metadata_string(dims, padding, tree)
-    print('finished encoding')
+    #print('finished encoding')
 
     # convert to bytes and write to file
     byte_data = convert_to_bytes(metadata + string)
     write_to_file(byte_data, output_path)
-    print('finished compression')
+    #print('finished compression')
+
+
+def round_centroids(centroids):
+    """
+    Round centroids while avoiding other characters checked in decompression
+    """
+    opening = ord('(')
+    closing = ord(')')
+
+    rounded = centroids.round().astype(int)
+    rounded[rounded == opening] = opening-1
+    rounded[rounded == closing] = closing+1
+
+    return rounded
 
 
 def generate_metadata_string(dims, padding, tree):

@@ -6,7 +6,7 @@ def cluster(data, k, max_iter=1000):
     cluster
     """
     centroids = pickCentroids(data, k)
-    print('picked centroids\n')
+    #print('picked centroids\n')
     iterations = 0
 
     while iterations < max_iter:
@@ -27,7 +27,7 @@ def cluster(data, k, max_iter=1000):
         if areCentroidsEqual(centroids, newCentroids):
             return newCentroids, labels
         centroids = newCentroids
-        print(f"completed iteration {iterations}")
+        #print(f"completed iteration {iterations}")
     return centroids, labels
 
 
@@ -52,7 +52,7 @@ def pickCentroids(data, k):
         # set threshold based on sum, and find first point where data passes index
         threshold = random() * sqDists.sum()
         centroids = np.append(centroids, [data[np.where(sqDists.cumsum() >= threshold)[0][0]]], axis=0)
-        print(f"picked centroid {len(centroids)}")
+        #print(f"picked centroid {len(centroids)}")
     return centroids
 
 
