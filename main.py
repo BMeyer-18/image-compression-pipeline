@@ -6,18 +6,31 @@ from os import path
 from PIL import Image
 import time
 
+def banana():
+    """
+    for ameya
+    """
+    in_path = "./data/banana.JPEG"
+    bin_path = "./data/banana.bin"
+    out_path = "./data/banana_k16.jpeg"
+
+    compress_image(in_path, bin_path, 16)
+    print('finished compression')
+    decompress_image(bin_path, out_path)
+    print('finished decompression')
+
+
 def benchmark():
     """
     Run and save benchmarks
     """
     # constant info
-    in_path = "./data/dog.JPEG"
-    bin_path = "./data/dog_compressed.bin"
-    #out_path = "data/dog_decompressed.jpeg"
+    in_path = "./data/banana.JPEG"
+    bin_path = "./data/banana.bin"
     original_size = path.getsize(in_path)
 
     # lists to store data
-    k_vals = np.linspace(10,100,10).astype(int)
+    k_vals = np.logspace(1,7,7, base=2).astype(int)
     bin_size = np.zeros(k_vals.shape)
     decompressed_size = np.zeros(k_vals.shape)
     total_loss = np.zeros(k_vals.shape)
@@ -25,9 +38,9 @@ def benchmark():
     decompression_runtime = np.zeros(k_vals.shape)
 
     for i in range(k_vals.size):
-        out_path = f"data/dog_decompressed_k{k_vals[i]}.jpeg"
+        out_path = f"data/banana_decompressed_k{k_vals[i]}.jpeg"
 
-        print(f"BEGINNING ROUND {i}")
+        print(f"\nBEGINNING ROUND {i}")
         # Measure time for compression
         print("BEGINNING COMPRESSION")
         comp_start = time.time()
