@@ -56,7 +56,7 @@ def compress_no_huffman(input_path, output_path, k):
     #print('completed clustering\n')
 
     # build mock Huffman tree with random frequencies
-    freqs = {tuple(rounded_centroids[i]): random()}
+    freqs = {tuple(rounded_centroids[i]): random() for i in range(len(centroids))}
     tree = build_huffman_tree(freqs)
     codes = get_huffman_codes(tree, rounded_centroids)
     #print('built huffman tree')
