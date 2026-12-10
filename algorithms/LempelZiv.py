@@ -76,3 +76,17 @@ def search_huffman_tree(tree, code):
     tree = tree[int(code[0])]
     color, length = search_huffman_tree(tree, code[1:])
     return color, length+1
+
+
+def decode_no_lz(bit_string, tree):
+    """
+    decode lempel ziv string
+    """
+    # parse first color and add to list of sequences
+    colors = []
+    while len(bit_string) > 0:
+        color, length = search_huffman_tree(tree, bit_string)
+        colors.append(color)
+        bit_string = bit_string[length:]
+
+    return colors

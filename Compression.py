@@ -6,7 +6,7 @@ from algorithms.LempelZiv import encode_lz
 
 def compress_image(input_path, output_path, k):
     """
-    driver function for image compression
+    driver function for lossy image compression (with k-means clustering)
     """
     # load image
     image = Image.open(input_path).convert('RGB')
@@ -14,7 +14,7 @@ def compress_image(input_path, output_path, k):
     colors = np.array(image.getdata())
 
     # reduce colors in image (lossy)
-    centroids, labels = cluster(colors, k)
+    centroids, labels, iterations = cluster(colors, k)
     rounded_centroids = round_centroids(centroids)
     #print('completed clustering\n')
 
@@ -33,6 +33,8 @@ def compress_image(input_path, output_path, k):
     byte_data = convert_to_bytes(metadata + string)
     write_to_file(byte_data, output_path)
     #print('finished compression')
+
+    return iterations
 
 
 def round_centroids(centroids):

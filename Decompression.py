@@ -1,5 +1,4 @@
 from PIL import Image
-import time
 from algorithms.LempelZiv import decode_lz
 
 def decompress_image(input_path, output_path):

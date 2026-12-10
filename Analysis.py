@@ -1,7 +1,10 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-def analyze_benchmarks(path):
+def plot_results(path):
+    """
+    Analyze and generate plots of benchmark data
+    """
     # read data
     data = pd.read_csv(path)
 
@@ -49,4 +52,4 @@ def analyze_benchmarks(path):
 
 
 if __name__ == "__main__":
-    analyze_benchmarks('./data/benchmarks_dog.csv')
+    plot_results('./data/benchmarks_dog.csv')

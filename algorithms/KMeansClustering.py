@@ -25,10 +25,10 @@ def cluster(data, k, max_iter=1000):
 
         # check convergence
         if areCentroidsEqual(centroids, newCentroids):
-            return newCentroids, labels
+            return newCentroids, labels, iterations
         centroids = newCentroids
         #print(f"completed iteration {iterations}")
-    return centroids, labels
+    return centroids, labels, iterations
 
 
 def pickCentroids(data, k):
