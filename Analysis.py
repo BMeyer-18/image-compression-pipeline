@@ -13,7 +13,7 @@ def plot_results(path):
     data["ImgCompressionRatio"] = data["OriginalSize"] / data["DecompressedSize"]
     data["TotalTime"] = data["CompressionTime"] + data["DecompressionTime"]
 
-    # plot runtimes vs k
+    # plot overall runtimes vs k
     plt.figure()
     plt.plot(data["k"], data["CompressionTime"], '.-', label="Compression")
     plt.plot(data["k"], data["DecompressionTime"], '.-', label="Decompression")
@@ -25,6 +25,35 @@ def plot_results(path):
     plt.xscale('log')
     plt.yscale('log')
     plt.savefig('./graphs/runtime.png')
+
+    # plot compression runtimes vs k
+    plt.figure()
+    plt.plot(data["k"], data["KMeansTime"], '.-', label='K-Means Clustering')
+    plt.plot(data["k"], data["HuffmanTreeTime"], '.-', label='Huffman Building')
+    plt.plot(data["k"], data["HuffmanEncodingTime"], '.-', label='Huffman Encoding')
+    plt.plot(data["k"], data["LZEncodingTime"], '.-', label='Lempel-Ziv')
+    plt.plot(data["k"], data["CompressionTime"], '.--', label='Overall')
+    plt.legend(loc=3)
+    plt.title('Compression Runtime vs Number of Colors')
+    plt.xlabel('Number of Colors')
+    plt.ylabel('Time (s)')
+    plt.xscale('log')
+    plt.yscale('log')
+    plt.savefig('./graphs/comp_runtime.png')
+
+    # plot decompression runtimes vs k
+    fig, ax = plt.subplots()
+    plt.plot(data["k"], data["HuffmanDecodingTime"], '.-', label='Huffman Decoding')
+    plt.plot(data["k"], data["LZDecodingTime"], '.-', label='Lempel-Ziv')
+    plt.plot(data["k"], data["DecompressionTime"], '.--', label='Overall')
+    plt.legend(loc=3)
+    plt.title('Decompression Runtime vs Number of Colors')
+    plt.xlabel('Number of Colors')
+    plt.ylabel('Time (s)')
+    plt.xscale('log')
+    plt.yscale('log')
+    plt.savefig('./graphs/decomp_runtime.png')
+
 
     # plot compression ratios vs k
     plt.figure()
@@ -52,4 +81,4 @@ def plot_results(path):
 
 
 if __name__ == "__main__":
-    plot_results('./data/benchmarks_dog.csv')
+    plot_results('./data/benchmarks.csv')

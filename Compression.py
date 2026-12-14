@@ -1,5 +1,6 @@
 from PIL import Image
 import numpy as np
+import time
 from algorithms.KMeansClustering import cluster
 from algorithms.HuffmanCoding import build_huffman_tree, get_huffman_codes
 from algorithms.LempelZiv import encode_lz
@@ -14,18 +15,25 @@ def compress_image(input_path, output_path, k):
     colors = np.array(image.getdata())
 
     # reduce colors in image (lossy)
+    kmeans_start = time.time()
     centroids, labels, iterations = cluster(colors, k)
+    kmeans_time = time.time() - kmeans_start
     rounded_centroids = round_centroids(centroids)
     #print('completed clustering\n')
 
     # build Huffman tree and get codes
+    huffman_start = time.time()
     freqs = {tuple(rounded_centroids[i]): (labels == i).sum() for i in range(len(centroids))}
     tree = build_huffman_tree(freqs)
+    huffman_tree_time = time.time() - huffman_start
     codes = get_huffman_codes(tree, rounded_centroids)
+    huffman_coding_time = time.time() - huffman_tree_time - huffman_start
     #print('built huffman tree')
 
     # encode to binary string with Lempel-Ziv
+    lz_start = time.time()
     string, padding = encode_lz(labels, codes)
+    lz_time = time.time() - lz_start
     metadata = generate_metadata_string(dims, padding, tree)
     #print('finished encoding')
 
@@ -34,7 +42,7 @@ def compress_image(input_path, output_path, k):
     write_to_file(byte_data, output_path)
     #print('finished compression')
 
-    return iterations
+    return iterations, kmeans_time, huffman_tree_time, huffman_coding_time, lz_time
 
 
 def round_centroids(centroids):
