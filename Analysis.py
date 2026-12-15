@@ -3,7 +3,10 @@ import pandas as pd
 
 def plot_results(path):
     """
-    Analyze and generate plots of benchmark data
+    Analyze and generate plots of benchmark data, generated from Main
+
+    Args:
+        path (str): path to the benchmarks.csv file
     """
     # read data
     data = pd.read_csv(path)
@@ -42,7 +45,7 @@ def plot_results(path):
     plt.savefig('./graphs/comp_runtime.png')
 
     # plot decompression runtimes vs k
-    fig, ax = plt.subplots()
+    plt.figure()
     plt.plot(data["k"], data["HuffmanDecodingTime"], '.-', label='Huffman Decoding')
     plt.plot(data["k"], data["LZDecodingTime"], '.-', label='Lempel-Ziv')
     plt.plot(data["k"], data["DecompressionTime"], '.--', label='Overall')
@@ -53,7 +56,6 @@ def plot_results(path):
     plt.xscale('log')
     plt.yscale('log')
     plt.savefig('./graphs/decomp_runtime.png')
-
 
     # plot compression ratios vs k
     plt.figure()

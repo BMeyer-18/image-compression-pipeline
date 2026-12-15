@@ -7,7 +7,26 @@ from algorithms.LempelZiv import encode_lz
 
 def compress_image(input_path, output_path, k):
     """
-    driver function for lossy image compression (with k-means clustering)
+    The driver function for the lossy image compression algorithm, performing
+    K-Means Clustering with K-Means++, Huffman Coding, and Lempel-Ziv Compression
+
+    Args:
+        input_path (str): The path to the image to be compressed
+
+        output_path (str): The path where the compressed binary file will be saved
+
+        k (int): The number of colors to be present in the compressed image
+    
+    Returns:
+        (int): The number of iterations required for K-Means Clustering
+
+        (float): The number of seconds required for K-Means Clustering
+
+        (float): The number of seconds required for building the Huffman Tree
+
+        (float): The number of seconds required for finding the Huffman Codes
+    
+        (float): The number of seconds required for performing Lempel-Ziv compression
     """
     # load image
     image = Image.open(input_path).convert('RGB')
@@ -47,7 +66,13 @@ def compress_image(input_path, output_path, k):
 
 def round_centroids(centroids):
     """
-    Round centroids while avoiding other characters checked in decompression
+    Round centroids, while avoiding other characters that will be checked in decompression
+
+    Args:
+        centroids (np.ndarray): List of points that act as the final colors of the compressed image
+    
+    Returns:
+        (np.ndarray): The same list of points, except all are integers, and none have problematic values.
     """
     opening = ord('(')
     closing = ord(')')
@@ -61,7 +86,18 @@ def round_centroids(centroids):
 
 def generate_metadata_string(dims, padding, tree):
     """
-    Generate string of metadata to preface encoded image
+    Generate a string of metadata to preface the encoded image, showing the dimensions,
+    the padding, and the Huffman Tree.
+
+    Args:
+        dims (tuple): A tuple of the width and height of the image, in pixels
+
+        padding (int): The number of 0s to be appended to the bit string to get it to an even 8
+
+        tree (tuple): Tuple of tuples of tuples representing the Huffman Tree
+    
+    Returns:
+        (str): The bit string containing all this data, separated by the code for a comma
     """
     tree_string = generate_tree_string(tree)
     comma = convert_to_bits(ord(','))
@@ -71,7 +107,13 @@ def generate_metadata_string(dims, padding, tree):
 
 def generate_tree_string(tree):
     """
-    generate string to represent tree
+    Generate a bit string to represent a Huffman Tree
+
+    Args:
+        tree (tuple): Tuple of tuples of tuples representing the Huffman Tree
+    
+    Returns:
+        (str): A representation of the tuple as a string, with each character converted to binary.
     """
     tree_string = ""
     for subtree in tree:
@@ -85,7 +127,13 @@ def generate_tree_string(tree):
 
 def convert_to_bytes(bit_string):
     """
-    convert bits to bytes
+    Convert bits to bytes
+
+    Args:
+        bit_string (str): A string of 0s and 1s
+    
+    Returns:
+        (bytes): A series of bytes formed from the bits
     """
     if len(bit_string)%8 != 0:
         raise ValueError("bit string doesn't have a length of a multiple of 8")
@@ -99,7 +147,14 @@ def convert_to_bytes(bit_string):
 
 def convert_to_bits(num):
     """
-    convert int to bit string and pad with leading zeros to closest multiple of 8 (rounding up)
+    Convert an int to a bit string, and pad with leading zeros to the
+    closest multiple of 8 (rounding up)
+
+    Args:
+        num (int): The number to be converted to a bit string
+    
+    Returns:
+        (str): The 8-bit bit string representation of the integer
     """
     string = format(num, 'b')
     padding = (8 - len(string)%8)%8
@@ -108,7 +163,12 @@ def convert_to_bits(num):
 
 def write_to_file(byte_data, path):
     """
-    write bytes to file
+    Write the byte data to a file
+
+    Args:
+        byte_data (bytes): The bytes to be written to a file
+
+        path (str): The path of the file to be written to
     """
     with open(path, 'wb') as f:
         f.write(byte_data)

@@ -3,7 +3,16 @@ import numpy as np
 
 def encode_lz(labels, codes):
     """
-    encode labels with lempel ziv
+    Encode all labels with Lempel-Ziv compression.
+    The process is described in great detail in the methodology section of the README.
+
+    Args:
+        labels (np.ndarray): A vector containing the index of the centroid which each point corresponds to
+
+        codes (dict): A dictionary mapping integer labels to string Huffman Codes (as bit strings)
+    
+    Returns:
+        (str): A bit string containing the full, compressed Lempel-Ziv string of the image
     """
     # initialize variables, starting with first label
     sequences = [(labels[0],)]
@@ -37,7 +46,16 @@ def encode_lz(labels, codes):
 
 def decode_lz(bit_string, tree):
     """
-    decode lempel ziv string
+    Decode all labels with Lempel-Ziv compression.
+    The process is described in great detail in the methodology section of the README.
+
+    Args:
+        bit_string (str): The bit string representing the Lempel-Ziv encoded part of the data with no padding
+
+        tree (tuple): The tuple of tuples representing the Huffman Tree, rebuilt from the file
+
+    Returns:
+        (list): A list of tuples, in which each tuple is an RGB trio representing a color 
     """
     # parse first color and add to list of sequences
     first_color, first_length = search_huffman_tree(tree, bit_string)
@@ -66,7 +84,18 @@ def decode_lz(bit_string, tree):
 
 def search_huffman_tree(tree, code):
     """
-    Search through huffman tree, return color and length of used code
+    Search through huffman a tree using a bit string, and return the color and length of the code
+
+    Args:
+        tree (tuple): The tuple of tuples representing the Huffman Tree, rebuilt from the file
+
+        code (str): The bit beginning with a Huffman Code of some length
+
+    Returns:
+        (tuple): A trio of integers containing the R, G, and B values of a color. None if no code is found.
+
+        (int): The index of the next part of the bit string, after the Huffman Code found here
+
     """
     if len(tree) == 3:
         return tree, 0
@@ -76,17 +105,3 @@ def search_huffman_tree(tree, code):
     tree = tree[int(code[0])]
     color, length = search_huffman_tree(tree, code[1:])
     return color, length+1
-
-
-def decode_no_lz(bit_string, tree):
-    """
-    decode lempel ziv string
-    """
-    # parse first color and add to list of sequences
-    colors = []
-    while len(bit_string) > 0:
-        color, length = search_huffman_tree(tree, bit_string)
-        colors.append(color)
-        bit_string = bit_string[length:]
-
-    return colors

@@ -4,7 +4,18 @@ from algorithms.LempelZiv import decode_lz
 
 def decompress_image(input_path, output_path):
     """
-    decompress image from binary file
+    Complete the full decompression process from a binary file, including reading metadata,
+    reconstructing the Huffman Tree, and performing Lempel-Ziv decompression.
+
+    Args:
+        input_path (str): The path to the compressed binary data from the compress_image function
+
+        output_path (str): The path where the decompressed image will be saved
+    
+    Returns:
+        (float): The number of seconds required for rebuilding the Huffman Tree
+
+        (float): The number of seconds required for performing Lempel-Ziv decompression
     """
     # load text and convert to bits
     bit_string = read_bytes_to_bits(input_path)
@@ -34,7 +45,13 @@ def decompress_image(input_path, output_path):
 
 def read_bytes_to_bits(input_path):
     """
-    byte data -> bits
+    Read byte data and convert it to a bit string
+
+    Args:
+        input_path (str): The path to the binary file to be read
+    
+    Returns:
+        (string): The bit string containing binary data, from the bytes
     """
     with open(input_path, 'rb') as file:
         byte_data = file.read()
@@ -43,7 +60,16 @@ def read_bytes_to_bits(input_path):
 
 def read_metadata(bit_string):
     """
-    read and reformat metadata
+    Read and reformat metadata from the binary data, including dimensions, padding.
+    Does not read the Huffman Tree.
+
+    Args:
+        bit_string (str): The bit string to read metadata from
+    
+    Returns:
+        (list): A list of metadata as integers, in the following order: height, width, padding
+
+        (str): The rest of the bits of the bit string not used for metadata
     """
     comma = format(ord(','), '08b')
     metadata = []
@@ -66,7 +92,14 @@ def read_metadata(bit_string):
 
 def find_escape_string(bit_string):
     """
-    locate escape bit string that marks end of tree string
+    Locate the escape bit string that marks end of the portion of the bit string representing
+    the Huffman Tree.
+
+    Args:
+        bit_string (str): The bit string to read metadata from
+    
+    Returns:
+        (int): The index of the start of the escape sequence, or -1 if it cannot be found
     """
     escape = ''.join([format(b, '08b') for b in b'\xAA\xBB\xCC\xDD'])
 
@@ -79,7 +112,13 @@ def find_escape_string(bit_string):
 
 def read_huffman_tree(bit_string):
     """
-    Read huffman tree from data
+    Read and rebuild the Huffman Tree from the bit string
+
+    Args:
+        bit_string (str): The bit string to read metadata from
+    
+    Returns:
+        (tuple): The Huffman Tree, represented as a tuple of tuples of tuples.
     """
     opening = format(ord('('), '08b')
     closing = format(ord(')'), '08b')
@@ -97,7 +136,14 @@ def read_huffman_tree(bit_string):
 
 def find_child_split(bit_string):
     """
-    find index of split between children
+    Find the index of split between children of an internal node in the Huffman Tree,
+    as written to binary
+
+    Args:
+        bit_string (str): The bit string to read metadata from
+
+    Returns:
+        (int): The index of the start of the second child present in the binary pair of children
     """
     opening = format(ord('('), '08b')
     closing = format(ord(')'), '08b')
@@ -124,7 +170,13 @@ def find_child_split(bit_string):
 
 def strip_parentheses(bit_string):
     """
-    lose outer parentheses as bits
+    Strip away outer parentheses, in bit form
+
+    Args:
+        bit_string (str): The bit string to read metadata from
+    
+    Returns:
+        The bit string, but without any opening or closing parentheses on the outside
     """
     # strip opening parenthesis if present
     if bit_string[:8] == format(ord('('), '08b'):
@@ -140,7 +192,14 @@ def strip_parentheses(bit_string):
 
 def save_image(colors, dims, path):
     """
-    save image as file
+    Save the decompressed image as a file
+
+    Args:
+        colors (np.ndarray): Matrix of each color, which should have n rows and 3 columns (RGB)
+
+        dims (tuple): The dimensions of the image to be rebuilt. Must match the number of rows in colors
+
+        path (str): The path at which the decompressed image will be saved
     """
     image = Image.new(mode="RGB", size=dims)
     image.putdata(colors)

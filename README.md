@@ -48,39 +48,85 @@ Lempel-Ziv builds an ordered list of sequences as the algorithm iterates through
 After rebuilding the Huffman Tree, decoding Lempel-Ziv is the last major step of decompression. The decopmression algorithm doesn't know the list of sequences built by the compression algorithm, so that is rebuilt as it progresses through the signal. We start with just the empty sequence $\epsilon$, and the algorithm iteratively reads the bit sequence to determine each following color sequence. It reads $\lceil\log_2(s)\rceil$ bits to determine the index of the previous sequence, then uses Huffman decoding to determine the next color following the referenced sequence. That sequence and the following color are added to the list of colors in the image, and the process continues until the full binary string has been processed. The list of colors produced should now be the same as it was for the original image after K-Means Clustering, so the colors can be reshaped into an image according to dimensions saved in the metadata, and that can be saved to an image. That's the full process of decompression.
 
 ## Results
+![Gif showing an image with different numbers of colors: 2, 4, 8, 16, 32, 64, 128, then all colors present in the original](./data/banana/banana_colors.gif)
+***Fig. 1:*** *A gif showing an image with different numbers of colors: 2, 4, 8, 16, 32, 64, 128, then all colors present in the original. The difference is much more noticeable at smaller numbers of colors.*
+
+We evaluated the performance of the compression and decompression algorithms and their components using three quantitative measures: runtime, compression ratio, and loss. The runtime shows the efficiency of the algorithm, the compression ratio shows the ability of the algorithm to compress an image, and the loss shows how much information is lost due to compression. All three of these factors vary according to the number of colors $k$ from K-Means Clustering, so all three of these are plotted over a changing number of colors from 2 to 64 (powers of 2). The image used is shown in Fig. 1, as a gif showing the range from 2 to 128 colors.
 
 ### Runtime
-Graph and overview
 
-### Compression and Loss
-Graph and overview
+#### Compression
+![Plot of compression runtime vs number of colors](./graphs/comp_runtime.png)
+***Fig. 2:*** *A log-log plot of the runtime of compression vs the number of colors present. All runtimes increase as the number of colors increases, and the Lempel-Ziv algorithm is the longest part of compression, followed by K-Means Clustering, then building the Huffman Tree, then finding the Huffman Codes.*
+
+The compression algorithm has four sequential steps: K-Means Clustering, constructing a Huffman Tree, finding the Huffman Codes, then encoding with Lempel-Ziv. This plot shows that all of these algorithms tend to take more time as the number of colors increases.
+
+Additionally, we can see that both Huffman Encoding and Huffman Tree building tend to take very short periods of time, all less than a second with up to 64 colors. However, K-Means Clustering tends to be on the order of several seconds to several hundreds of seconds depending on the number of colors present. Additionally, Lempel-Ziv Compression takes the most time by a significant amount. It takes several tens of seconds at just 2 colors, and takes several thousands of seconds at 64 colors. The overall compression algorithm is on a similar order, which would imply that Lempel-Ziv is the dominant runtime of the comrpession algorithm.
+
+#### Decompression
+![Plot of decompression runtime as dependent on the number of colors](./graphs/decomp_runtime.png)
+***Fig. 3:*** *A log-log plot of the runtime of decompression vs the number of colors present. All runtimes increase as the number of colors increases. The only sub-algorithms are Lempel-Ziv and Huffman Decoding, of which Lempel-Ziv takes the longest.*
+
+The decompression algorithm has just two sequential steps: Huffman Decoding and decoding Lempel-Ziv. One could count reading metadata and reassembling the Huffman Tree as steps, but those aren't the algorithms we're focusing on in this pipeline, and they don't take much time regardless. Similarly to compression, both take more time when the number of colors increases. The difference appears steeper from 2 to 4 colors than any other increase, but appears similar among the rest of the increases in color counts.
+
+Additionally, we can see that Huffman Decoding is a very fast process, taking only ten thousandths of a second at 64 colors. This time is trivial compared to Lempel-Ziv, which can take hundreds or thousands of seconds in this range of $k$ values. We can see that the overall time for decompression is nearly identical to the Lempel-Ziv decompression runtime on the log-log plot, so Lempel-Ziv is once again the dominant runtime of the larger algorithm.
+
+#### Overall
+![Plot of overall runtime vs number of colors](./graphs/runtime.png)
+***Fig. 4:*** *A log-log plot of the runtime of the compression and decompression algorithms vs the number of colors present. All runtimes increase as the number of colors increases. Runtimes are comparable for compression and decompression, especially at higher $k$ values.*
+
+The compression and decompression algorithms are two parts of the larger whole. Both increase as the number of colors increases, and bith can take thousands of seconds at larger values of $k$. However, despite the compression algorithm having more steps, it is noticeably more efficient than the decompression algorithm at 8 colors or less. At 16 colors or more, the runtimes become nearly identical between the two algorithms.
+
+### Compression Ratio and Loss
+![Plot of compression ratio vs number of colors](./graphs/compression.png)
+***Fig. 5:*** *A log-log plot of the compression ratio of the compression algorithm vs the number of colors present, for the compressed binary file and the decompressed result with fewer colors. A line is drawn at a compression ratio of 1, below which the algorithm is ineffective.*
+
+The compression ratio is defined as the original file size divided by the compressed file size, so a larger value of the compression ratio means that a compression algorithm performs better. In this case, we can see that compression is much more effective when there are fewer colors present in an image. The blue line represents the compressed binary file, containing metadata and the Lempel-Ziv sequence, while the organge line shows the automatic jpeg compression used on Windows for the decompressed file with fewer colors. The size of the decompressed jpeg appears to eventually plateau above 1 as $k$ increases, which implies successful compression. However, the binary file is only more effective than this at $k\leq8$, and compression is only effective at all when $k\leq32$, before the compression ratio crosses below 1. However, the effectiveness of compression cannot be considered without accounting for the data lost.
+
+![Plot of loss vs number of colors](./graphs/loss.png)
+***Fig. 6:*** *A log-log plot of the data lost from the compression algorithm vs the number of colors present. Expectedly, a lot of data is lost when limiting colors, but that decreases as the number of colors present increases.*
+
+As we decrease the number of colors in the image through K-Means Clustering in the compression step, we lose information we cannot get back. The image tested has 3,145,728 pixels, each of which have R, G, and B values for their colors in one of 137,650 different combinations. At $k=2$, for instance, we limit that to just 2 different combinations, so a lot of information is lost. For this algorithm, I measure loss as the squared sum of the euclidean distances of each RGB triple of the original image to each RGB triple of the compressed image, which is on the order of $10^8$ or $10^9$ depending on the $k$ values from $2$ to $64$. We can see this as a plot in Fig. 6, but we can see it more visually in Fig. 1. The 2-8 color images noticeably lose a lot of detail, but the color becomes recognizeable at larger $k$ values. Thus, significantly less data is lost at higher $k$ values.
 
 ## Discussion
-n for # of pixels, c for # of colors, k for # of clusters
+In this section, we will refer to the number of pixels in the original image as $n$, the number of colors in the original image as $c$, and the number of colors in the compressed image as $k$. In most cases, $n\gg c\gg k$. This will help us classify the time and space complexities of each algorithm.
 
 ### K-Means Clustering
 
 #### Time Complexity
-$\Theta(nk^2)$ for KMeans++ (k centroids found one by one, and compared to n colors k times), NP-Hard for clustering but number of iterations increases probably proportional to $k$ probably
+For the K-Means Clustering algorithm, after selecting initial centroids, we continue iterating and finding new centroids until they eventually converge. There is no guarantee that the algorithm will converge in polynomial time, making K-Means Clustering an **NP-Hard** problem. This is a large part of why it takes so long in regards to runtime (see Fig. 2). Each iteration runs through each cluster and centroid through a for loop, although within each cluster/centroid, many of the operations can be simplified using matrix operations with the *NumPy* library, which significantly helps runtime.
+
+We also know that K-Means Clustering is likely to converge faster due to K-Means++, although that can take a fair bit of runtime too. K-Means++ creates $k$ centroids, and while deciding each selection, loops through all the current centroids (up to $k-1$) and compares them to each of the $n$ points. As such, we can classify K-Means++'s time complexity as $\Theta(nk^2)$. However, comparing each centroid to each point is completed using much more efficient *NumPy* operations, but the nested loops through the $k$ clusters rely on Python operations, so the $k^2$ operations may be dominant despite the fact that $n\gg k$.
 
 #### Space Complexity
-$\Theta(k)$ for KMeans++ and $\Theta(n)$ clustering
+K-Means Clustering requires us to keep track of all of our clusters, but we can do this by storing an additional $n\times1$ vector in which we label which cluster each point belongs to based on index. We also need to store our centroids, which have a defined number of elements. As such, K-Means Clustering has a space complexity of $\Theta(n+k)$, which can be simplified to $\Theta(n)$ because $n\gg k$.
+
+On the contrary, K-Means++ only needs to keep track of the current centroids. Assuming that the data itself is stored separately throughout the process (as it will be needed more throughout the larger compression algorithm), K-Means++ only has a space complexity of $\Theta(k)$.
 
 ### Huffman Coding
 
 #### Time Complexity
-$\Theta(k\ log\ k)$ for putting $k$ colors into tree with $log\ k$ layers, and $\Theta(n)$ for each color. For decompression, $\Theta(k)$ for rebuilding and $\Theta(n)$ for decoding
+Huffman Coding requires a few steps. The first is finding the frequency of each color in the image, which requires iterating through each pixel in the image, giving a time complexity of $\Theta(n)$. Based on this information, we need to assemble the $k$ colors into a Huffman tree, for which we need to determine the two smallest frequencies and pair them together until all colors have been accounted for. We can find the minimum frequency in $\Theta(log\ k)$ time, so to assemble the full tree would require $\Theta(k\ log\ k)$ time. So, in sum, building the Huffman Tree takes $\Theta(n\ +\ k\ log\ k)$ time. This could be simplified to $\Theta(n)$ once again depending on the ratio of $n$ to $k$.
+
+The next step for compression is to determine the Huffman code of each color. A Huffman Tree is a binary tree that is in most cases evenly distributed, especially because the colors selected by K-Means Clustering are meant to group large numbers of colors together, such that there won't be too large of a discrepancy between frequencies. Thus, a Huffman Tree will have $log\ k$ layers, so searching through depth-first to one leaf will take $\Theta(log\ k)$ time. We need to do this for all $k$ colors, so getting the Huffman Codes takes $\Theta(k\ log\ k)$ time in total.
+
+For the decompression process, we need to start by rebuilding the tree of $k$ through a depth-first search of the textual representation, so it will take $\Theta(k\ log\ k)$ time as well.
 
 #### Space Complexity
-$\Theta(k)$ for making tree, $\Theta(n)$ for $n$ colors. For decompression, $\Theta(k)$ for rebuilding and $\Theta(n)$ for decoding
+To store a Huffman Tree, we need to store all $k$ colors as leafs, as well as the internal nodes that lead to them. Storing the entire tree should take $\Theta(k\ log\ k)$ space for both compression and decompression.
 
 ### Lempel-Ziv
 
 #### Time Complexity
-$\Theta(n^2)$ for encoding, $\Theta(n\ log\ k)$ for decoding (for searching through every color sequence in tree)
+As we saw in Fig. 2 and Fig. 3, Lempel-Ziv is the dominant runtime for both compression and decompression, so we would expect it to be quite time-consuming compared to the rest of the algorithm. The process of encoding requires us to sequentially iterate through every pixel in the image, and every time we get a new pattern, we must search through every current combination to find the index of the preceding combination. As such, this algorithm takes $\Theta(n^2)$ time, which is the worst time complexity by far.
+
+The process of decoding is somewhat more efficient than encoding, because we do not need to search through any lists to find the indices of elements. Instead, the extra element is searching through Huffman Trees to convert Huffman Codes of varying lengths (average $log\ k$) back to colors. We do this while iterating through every pixel, so Lempel-Ziv decompression takes a total of $\Theta(n\ log\ k)$ time, which is significantly larger than the decompression and reconstruction of the Huffman Tree.
+
+Additionally, while the K-Means and Huffman algorithms had many processes that could be sped up with *NumPy*, Lempel-Ziv does not. This is because Lempel-Ziv requires us to keep track of a running list of sequences for both compression and decompression, so we must progress through the list sequentially. This makes it much more difficult to speed up the process, and causes Lempel-Ziv to be the largest time sink of the algorithm by far.
+
+Because Lempel-Ziv is the dominant time complexity for both compression and decompression, we can say that the time complexities of Lempel-Ziv are the time complexities of the entire compression/decompression algorithms.
 
 #### Space Complexity
-$\Theta(n)$ for encoding and decoding
+Lempel-Ziv is much better in regards to space than in regards to time. For compression, when we write to a file, we convert each color to a Huffman Code and a reference. Each Huffman code takes up $\log k$ bits on average, and a reference has a relatively constant number of bits (although it increases as $n$ increases). Therefore, Lempel-Ziv compression would take $\Theta(n\ log\ k)$ space as it writes the compressed file.
 
-## Conclusion
-wrap it up
+Decompression starts with that same bit string, but converts it to a list of $n$ RGB codes, each of which have a constant number of digits. Therefore, decompression only takes $\Theta(n)$ space.

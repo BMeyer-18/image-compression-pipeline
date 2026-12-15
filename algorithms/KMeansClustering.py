@@ -3,7 +3,23 @@ from random import randrange, random
 
 def cluster(data, k, max_iter=1000):
     """
-    cluster
+    Perform K-Means Clustering to the set of colors.
+    The process is described in great detail in the methodology section of the README.
+
+    Args:
+        data (np.ndarray): All colors present in the original image, in order and in
+        the same quantities.
+
+        k (int): The number of colors to be present in the final compressed image
+
+        max_iter (int): The maximum number of iterations to run for if convergence is not reached
+
+    Returns:
+        (np.ndarray): A matrix containing each centroid of the final clusters
+
+        (np.ndarray): A vector containing the label of the cluster to which each point belongs
+
+        (int): The total number of iterations required for clustering
     """
     centroids = pickCentroids(data, k)
     #print('picked centroids\n')
@@ -33,7 +49,17 @@ def cluster(data, k, max_iter=1000):
 
 def pickCentroids(data, k):
     """
-    kmeans++
+    Perform K-Means++ initial centroid selection to the set of colors.
+    The process is described in great detail in the methodology section of the README.
+
+    Args:
+        data (np.ndarray): All colors present in the original image, in order and in
+        the same quantities.
+
+        k (int): The number of centroids to be selected
+    
+    Returns:
+        (np.ndarray): A matrix containing each initial centroid
     """
     # choose random point to be first centroid
     centroids = np.array([data[randrange(len(data))]])
@@ -58,7 +84,19 @@ def pickCentroids(data, k):
 
 def calculateCentroid(data, labels, c):
     """
-    MAKE CENTROID OR DEFAULT
+    Calculate the centroid of a cluster, or if there are no points in the cluster,
+    select a random point to be the centroid.
+
+    Args:
+        data (np.ndarray): All colors present in the original image, in order and in
+        the same quantities.
+
+        labels (np.ndarray): A vector containing the index of the cluster to which each point belongs
+
+        c (int): The index of the cluster which the centroid is being calculated for
+    
+    Returns:
+        (np.ndarray): The newly-calculated centroid of the cluster
     """
     idc = labels == c
     if sum(idc) == 0:
@@ -68,7 +106,15 @@ def calculateCentroid(data, labels, c):
 
 def areCentroidsEqual(centroids1, centroids2):
     """
-    check centroid equality (within threshold 0.5)
+    Check that all centroids are equal, or at least similar within the threshold 0.5
+
+    Args:
+        centroids1 (np.ndarray): A list of centroids of the data, in any order
+
+        centroids2 (np.ndarray): A list of centroids of the data, in any order
+    
+    Returns:
+        (bool): True if the centroids contain the same or all very similar points, or false otherwise
     """
     # make sure they have equal numbers of elements
     if len(centroids1) != len(centroids2):
